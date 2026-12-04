@@ -148,17 +148,6 @@ summary:focus-visible {
     0 6px 16px rgb(0 0 0 / 18%);
 }
 
-.game-button.secondary {
-  width: 220px;
-  min-height: 48px;
-  border-color: var(--menu-mist);
-  color: var(--menu-snow);
-  background: rgb(35 27 61 / 94%);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 22%);
-  font-size: 15px;
-  font-weight: 650;
-}
-
 @media (max-width: 600px) {
   .menu-content {
     gap: 26px;

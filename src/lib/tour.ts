@@ -92,7 +92,7 @@ export const TOUR_STEPS: readonly TourStep[] = Object.freeze([
     "Elegí quiénes viajan y cuántos carros lleva el tren: cada carro siente su propia fuerza g.",
     { panel: "passengers" }
   ),
-  step("ayuda", ["help"], "Ayuda", "La guía, este recorrido, los atajos y los créditos están acá.")
+  step("ayuda", ["help"], "Ayuda", "La guía, este recorrido y los atajos están acá.")
 ]);
 
 export const TOUR_STORAGE_KEY = "coaster-certifier:recorrido-visto";

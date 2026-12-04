@@ -41,11 +41,9 @@
     /** Falso mientras el taller queda oculto detrás del menú: no atiende atajos de teclado. */
     active?: boolean;
     onHome: () => void;
-    /** Créditos: el diálogo es el mismo del menú principal. */
-    onCredits: () => void;
   }
 
-  let { passengers: initialPassengers, active = true, onHome, onCredits }: Props = $props();
+  let { passengers: initialPassengers, active = true, onHome }: Props = $props();
 
 
   // Se entra al trazado del anexo con los valores del anexo.
@@ -513,7 +511,7 @@
       sheetInset={sheetHeight}
       onSelectElement={selectElement}
       onPointRefused={reason => notices.refusePoint(reason)}
-      help={{ onGuide: () => void openGuide(), onTour: () => tour.start(), onShortcuts: () => shortcuts.open(), onCredits }}
+      help={{ onGuide: () => void openGuide(), onTour: () => tour.start(), onShortcuts: () => shortcuts.open() }}
       {viewHeld}
       bind:layers={viewLayers}
     />

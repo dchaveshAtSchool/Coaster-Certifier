@@ -55,7 +55,7 @@
     /** Un doble clic no pudo agregar un punto: el motivo va a los avisos. */
     onPointRefused: (reason: string) => void;
     /** Opciones del botón (?): la ayuda vive en el lienzo, en todos los anchos. */
-    help: { onGuide: () => void; onTour: () => void; onShortcuts: () => void; onCredits: () => void };
+    help: { onGuide: () => void; onTour: () => void; onShortcuts: () => void };
     /** El recorrido guiado muestra la Vista abierta. */
     viewHeld?: boolean;
     /** Capas del dibujo elegidas en «Vista» (las guarda el taller: los avisos esquivan el medidor). */

@@ -2713,11 +2713,11 @@ test.describe("Taller de diseño", () => {
     await expect(page.getByRole("dialog", { name: "Trazados y escenarios" }).getByRole("button", { name: /guía/i })).toHaveCount(0);
   });
 
-  test("el botón (?) abre la Guía, el recorrido, los atajos y los créditos", async ({ page }) => {
+  test("el botón (?) abre la Guía, el recorrido y los atajos (sin créditos)", async ({ page }) => {
     await openWorkshop(page);
 
     await page.getByRole("button", { name: "Ayuda", exact: true }).click();
-    await expect(page.getByRole("menu", { name: "Ayuda" }).getByRole("menuitem")).toHaveText(["Guía", "Recorrido guiado", "Atajos de teclado", "Créditos"]);
+    await expect(page.getByRole("menu", { name: "Ayuda" }).getByRole("menuitem")).toHaveText(["Guía", "Recorrido guiado", "Atajos de teclado"]);
     await page.keyboard.press("Escape");
 
     await openHelp(page, "Guía");
@@ -2733,9 +2733,6 @@ test.describe("Taller de diseño", () => {
     await expect(shortcuts).toContainText("Deshacer");
     await expect(shortcuts).toContainText("Doble clic");
     await page.keyboard.press("Escape");
-
-    await openHelp(page, "Créditos");
-    await expect(page.getByRole("dialog", { name: "Créditos" })).toBeVisible();
   });
 
   test("la Guía: Modelo en tarjetas con el diagrama de fuerzas, sin el cartel del recorrido", async ({ page }) => {
@@ -2754,51 +2751,11 @@ test.describe("Taller de diseño", () => {
     for (const force of ["peso", "normal", "rodadura", "aire"]) expect(name).toContain(force);
   });
 
-  test("los créditos son un diálogo claro con integrantes y datos del curso, desde el menú y desde la Ayuda", async ({ page }) => {
-    const expectCredits = async () => {
-      const credits = page.getByRole("dialog", { name: "Créditos" });
-      await expect(credits).toBeVisible();
-      await expect(credits.getByRole("img", { name: "Coaster-Certifier" })).toBeVisible();
-      await expect(credits).toContainText("Proyecto: Certificador de montaña rusa");
-      const team = credits.getByRole("list", { name: /Integrantes/ }).getByRole("listitem");
-      await expect(team).toHaveCount(3);
-      await expect(team.first()).toContainText("AS");
-      await expect(team.first()).toContainText("Alejandro Soto Víquez");
-      const course = credits.locator("dl");
-      await expect(course.locator("dt")).toHaveText(["Universidad", "Curso", "Período", "Docente"]);
-      await expect(course).toContainText("Andrés Castro Núñez");
-      const background = await credits.evaluate(element => getComputedStyle(element).backgroundColor);
-      const surface = await credits.evaluate(element => {
-        const probe = document.createElement("span");
-        probe.style.color = "var(--surface)";
-        document.body.append(probe);
-        const color = getComputedStyle(probe).color;
-        probe.remove();
-        return color;
-      });
-      expect(background).toBe(surface);
-      await page.keyboard.press("Escape");
-      await expect(credits).toBeHidden();
-    };
-
+  test("el menú principal no tiene «Créditos»: solo «Diseñar y certificar»", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Créditos" }).click();
-    await expectCredits();
 
-    await page.getByRole("button", { name: /Diseñar y certificar/ }).click();
-    await expect(verdict(page)).toContainText(/Aprobado|Rechazado/, { timeout: 15_000 });
-    await openHelp(page, "Créditos");
-    await expectCredits();
-  });
-
-  test("en el teléfono, los créditos ocupan toda la pantalla, como los demás diálogos", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    await page.getByRole("button", { name: "Créditos" }).click();
-
-    const box = await page.getByRole("dialog", { name: "Créditos" }).boundingBox();
-    expect(box?.x).toBe(0);
-    expect(box?.width).toBe(390);
+    await expect(page.getByRole("navigation", { name: "Menú" }).getByRole("button")).toHaveText([/Diseñar y certificar/]);
+    await expect(page.getByRole("button", { name: "Créditos" })).toHaveCount(0);
   });
 
   test("la tarjeta del recorrido: Paso n de N, X para cerrar, puntos, Atrás y Siguiente, sin Saltar", async ({ page }) => {
@@ -3880,7 +3837,7 @@ test.describe("Primera visita", () => {
     for (let step = 1; step < 10; step++) await page.getByRole("button", { name: "Siguiente" }).click();
     const last = page.getByRole("dialog", { name: "Ayuda" });
     await expect(last).toContainText("Paso 10 de 10");
-    await expect(last).toContainText("La guía, este recorrido, los atajos y los créditos están acá.");
+    await expect(last).toContainText("La guía, este recorrido y los atajos están acá.");
     // Las dos cajas en el mismo instante: la tarjeta se desliza entre pasos.
     const room = await last.evaluate(card => card.getBoundingClientRect().right - (card.querySelector("[data-primary]")?.getBoundingClientRect().right ?? Infinity));
     expect(room, "«Empezar a diseñar» entra en la tarjeta").toBeGreaterThanOrEqual(8);

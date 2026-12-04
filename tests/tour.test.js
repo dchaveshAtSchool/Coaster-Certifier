@@ -32,7 +32,7 @@ describe("Recorrido guiado", () => {
       expect(step.title.length, step.id).toBeGreaterThan(3);
       expect(step.text.length, step.id).toBeGreaterThan(20);
     }
-    expect(TOUR_STEPS.at(-1).text).toBe("La guía, este recorrido, los atajos y los créditos están acá.");
+    expect(TOUR_STEPS.at(-1).text).toBe("La guía, este recorrido y los atajos están acá.");
   });
 
   test("la unión de varios destinos es la caja que los contiene; sin destinos, nada", () => {

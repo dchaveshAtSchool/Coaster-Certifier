@@ -2,7 +2,6 @@
   import { onMount } from "svelte";
   import { whenIdle } from "./lib/idle";
   import Menu from "./screens/Menu.svelte";
-  import Credits from "./components/Credits.svelte";
   import LoadError from "./components/LoadError.svelte";
   import { LazyModule } from "./lib/lazy-module.svelte";
   import { createPassenger } from "./game/passengers";
@@ -18,7 +17,6 @@
   const workshop = new LazyModule(() => import("./screens/Workshop.svelte"));
 
   let screen = $state<Screen>("menu");
-  let showCredits = $state(false);
   /** El taller se monta la primera vez y queda vivo (oculto) para no perder el diseño al volver al menú. */
   let workshopOpened = $state(false);
 
@@ -34,7 +32,7 @@
 </script>
 
 {#if screen === "menu"}
-  <Menu onPlay={openWorkshop} onCredits={() => (showCredits = true)} />
+  <Menu onPlay={openWorkshop} />
 {/if}
 
 {#if workshopOpened}
@@ -43,7 +41,7 @@
       <p class="opening" role="status">Abriendo el taller…</p>
     {:then module}
       {#if module}
-        <module.default passengers={INITIAL_PASSENGERS} active={screen === "workshop"} onHome={() => (screen = "menu")} onCredits={() => (showCredits = true)} />
+        <module.default passengers={INITIAL_PASSENGERS} active={screen === "workshop"} onHome={() => (screen = "menu")} />
       {/if}
     {:catch}
       <div class="opening">
@@ -60,7 +58,6 @@
   </div>
 {/if}
 
-<Credits open={showCredits} onClose={() => (showCredits = false)} />
 
 <style>
   .opening {

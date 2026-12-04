@@ -35,7 +35,7 @@
     onZoom: (factor: number) => void;
     onFit: () => void;
     onFollow: () => void;
-    help: { onGuide: () => void; onTour: () => void; onShortcuts: () => void; onCredits: () => void };
+    help: { onGuide: () => void; onTour: () => void; onShortcuts: () => void };
   }
 
   let { layers, onChangeLayers, config, track, current, viewHeld, playback, auditStatus, sheetCover, column, following, onZoom, onFit, onFollow, help }: Props =

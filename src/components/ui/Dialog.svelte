@@ -12,15 +12,13 @@
     title: string;
     eyebrow?: string;
     wide?: boolean;
-    /** Angosto (créditos): 480 px. */
-    narrow?: boolean;
     class?: string;
     onClose?: () => void;
     actions?: Snippet;
     children: Snippet;
   }
 
-  let { title, eyebrow = "", wide = false, narrow = false, class: className = "", onClose = () => {}, actions, children }: Props = $props();
+  let { title, eyebrow = "", wide = false, class: className = "", onClose = () => {}, actions, children }: Props = $props();
 
   const uid = $props.id();
   let dialog: HTMLDialogElement;
@@ -38,7 +36,7 @@
   }
 </script>
 
-<dialog bind:this={dialog} class="dialog {className}" class:wide class:narrow aria-labelledby={`${uid}-title`} onclose={onClose}>
+<dialog bind:this={dialog} class="dialog {className}" class:wide aria-labelledby={`${uid}-title`} onclose={onClose}>
   <header>
     <div class="titles">
       {#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
@@ -65,10 +63,6 @@
 
   .dialog.wide {
     width: min(1100px, calc(100vw - 32px));
-  }
-
-  .dialog.narrow {
-    width: min(480px, calc(100vw - 32px));
   }
 
   .dialog[open] {
@@ -124,8 +118,7 @@
 
   @media (max-width: 700px) {
     .dialog,
-    .dialog.wide,
-    .dialog.narrow {
+    .dialog.wide {
       width: 100vw;
       max-width: 100vw;
       height: 100dvh;

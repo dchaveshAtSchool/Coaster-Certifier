@@ -1,14 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Play, Info } from "lucide-svelte";
+  import { Play } from "lucide-svelte";
 
-  let {
-    onPlay,
-    onCredits
-  }: {
-    onPlay: () => void;
-    onCredits: () => void;
-  } = $props();
+  let { onPlay }: { onPlay: () => void } = $props();
 
   const BACKGROUND_VIDEO = "/assets/backgrounds/coaster-menu-fondo.mp4";
   const BACKGROUND_POSTER = "/assets/backgrounds/coaster-menu-fondo-poster.webp";
@@ -47,10 +41,6 @@
     <nav class="menu-actions" aria-label="Menú">
       <button type="button" class="game-button" onclick={onPlay}>
         <Play size={20} /> Diseñar y certificar
-      </button>
-
-      <button type="button" class="game-button secondary" onclick={onCredits}>
-        <Info size={16} /> Créditos
       </button>
     </nav>
   </div>
