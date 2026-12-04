@@ -2282,6 +2282,20 @@ test.describe("Taller de diseño", () => {
     await expect(page.getByRole("toolbar", { name: "Punto 3" })).toBeVisible();
   });
 
+  test("Personalizado: arrastrar otro punto no oculta el menú del punto elegido (pulido)", async ({ page }) => {
+    await openWorkshop(page);
+    await chooseInPicker(page, /^Personalizado Hasta/);
+    await page.getByRole("button", { name: /^Punto 3:/ }).click();
+    const menu = page.getByRole("toolbar", { name: "Punto 3" });
+    await expect(menu).toBeVisible();
+
+    await dragBy(page, page.getByRole("button", { name: /^Punto 4:/ }), 0, -30);
+
+    await page.waitForTimeout(200);
+    await expect(menu).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Punto 3" })).toBeVisible();
+  });
+
   test("Personalizado: un clic en el cielo suelta el punto elegido", async ({ page }) => {
     await openWorkshop(page);
     await chooseInPicker(page, /^Personalizado Hasta/);
@@ -2438,10 +2452,13 @@ test.describe("Taller de diseño", () => {
 
     const reason = page.locator(".elements").getByText(/necesita más espacio/i);
     await expect(reason).toBeVisible();
+    // Mientras se lee el motivo, el menú del punto 2 (el elegido) no se ve: lo taparía.
     await expect(page.getByRole("toolbar", { name: /^Punto/ })).toHaveCount(0);
 
     await page.keyboard.press("Shift");
     await expect(reason).toHaveCount(0);
+    // Se arrastró otro punto: el menú del elegido vuelve con el motivo ya ido (pulido).
+    await expect(page.getByRole("toolbar", { name: "Punto 2" })).toBeVisible();
   });
 
   test("Personalizado: el motivo de un recorte no tapa la mini barra y se borra al elegir otro punto", async ({ page }) => {
@@ -2640,6 +2657,21 @@ test.describe("Taller de diseño", () => {
     await report.getByRole("button", { name: "Descargar", exact: true }).click();
 
     await expect(page.getByRole("menu", { name: "Descargar" }).getByRole("menuitem")).toHaveText(["Informe (PDF)", "Informe como página web (HTML)", "Imprimir…"]);
+  });
+
+  test("el «Descargar» principal del informe cambia de fondo al pasar el puntero, como los demás botones principales (pulido)", async ({ page }) => {
+    await openWorkshop(page);
+    await verdict(page).click();
+    await page.getByRole("button", { name: "Ver informe de certificación" }).click();
+    const report = page.getByRole("dialog", { name: /Informe de certificación/ });
+    const download = report.getByRole("button", { name: "Descargar", exact: true });
+    await expect(download).toBeVisible();
+    const background = () => download.evaluate(element => getComputedStyle(element).backgroundColor);
+    const resting = await background();
+
+    await download.hover();
+
+    await expect.poll(background).not.toBe(resting);
   });
 
   test("cerrado, el informe no se vuelve a dibujar con cada cambio del diseño", async ({ page }) => {

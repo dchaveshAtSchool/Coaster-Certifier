@@ -63,7 +63,4 @@
     justify-content: center;
     gap: 10px;
   }
-
-
-
 </style>

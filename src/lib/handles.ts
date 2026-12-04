@@ -69,7 +69,6 @@ export { MIN_TOP_RADIUS_FRACTION };
 const BISECTION_STEPS = 12;
 const EPSILON = 1e-9;
 
-
 /** Manijas disponibles para el trazado y la configuración actuales. */
 export function handlesFor(track: Track, config: SimulationConfig): Handle[] {
   const start = geometryAt(track, 0);
@@ -141,7 +140,6 @@ function requestedValue(handle: Handle, point: Point, config: SimulationConfig, 
 function rangeOf(handle: Handle, config: SimulationConfig): [number, number] {
   return fieldLimits(handle.key, config);
 }
-
 
 /** Redondea al paso del campo sin salir del rango. */
 function snap(value: number, step: number, [min, max]: [number, number]): number {

@@ -58,7 +58,6 @@
   </div>
 {/if}
 
-
 <style>
   .opening {
     display: grid;

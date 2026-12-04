@@ -99,8 +99,8 @@
   );
   let selectedLoop = $derived(selectedElement?.type === "point" ? (selectedElement.loop ?? null) : null);
   /**
-   * La manija recién soltada después de un arrastre recortado: sin menú (ver
-   * `menuHeld`), el motivo del recorte queda junto a ella hasta el próximo gesto.
+   * La manija recién soltada después de un arrastre recortado: el motivo del
+   * recorte queda junto a ella hasta el próximo gesto, sin el menú del elegido.
    */
   let released = $state<string | null>(null);
   let labelled = $derived(handles.find(handle => handle.id === (active ?? released)) ?? null);
@@ -161,11 +161,13 @@
   let readoutHandle = $derived(reading && !active ? (shown.find(handle => handle.id === pointed) ?? null) : null);
   let readout = $derived(readoutHandle && reading ? reading(readoutHandle) : null);
   /**
-   * Después de arrastrar una manija, el menú no aparece solo: vuelve con el
-   * próximo clic (o Enter) en una manija, o cuando cambia el elemento elegido.
+   * Después de arrastrar una manija del elemento elegido, su menú no aparece
+   * solo: vuelve con el próximo clic (o Enter) en una manija, o cuando cambia
+   * el elemento elegido. Arrastrar otro elemento no lo oculta.
    */
   let menuHeld = $state(false);
-  let toolbarShown = $derived(!!(selectedElement && anchor && toolbarAt && !active && !menuHeld && selected !== null));
+  /** Mientras se lee el motivo de un recorte (de cualquier elemento), el menú no se ve: lo taparía. */
+  let toolbarShown = $derived(!!(selectedElement && anchor && toolbarAt && !active && !menuHeld && released === null && selected !== null));
   /** El menú del elemento, si se ve: la lectura no lo tapa. */
   let readoutAvoid = $derived(
     toolbarShown && toolbarAt ? [{ left: toolbarAt.x, top: toolbarAt.y, right: toolbarAt.x + toolbarWidth, bottom: toolbarAt.y + toolbarHeight }] : []
@@ -270,7 +272,7 @@
     onDragState(false, dragged);
     // Soltar un arrastre no elige ni abre el menú: eso es de un clic.
     if (dragged) {
-      menuHeld = true;
+      menuHeld ||= handle?.index === selected;
       released = edit?.id === id && edit.reason ? id : null;
     } else if (handle) choose(handle.index);
     dragged = false;

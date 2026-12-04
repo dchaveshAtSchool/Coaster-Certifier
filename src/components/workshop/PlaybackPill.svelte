@@ -167,7 +167,6 @@
     font-weight: 900;
   }
 
-
   /* En un lienzo angosto (`StageControls`), de borde a borde. */
   @container stage (max-width: 700px) {
     .pill {

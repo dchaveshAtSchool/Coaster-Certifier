@@ -322,7 +322,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-
   .checks ul {
     display: grid;
     gap: var(--space-1);

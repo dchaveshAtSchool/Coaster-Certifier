@@ -180,6 +180,12 @@
     border-color: var(--primary);
   }
 
+  /* Como `Button` principal: el fondo se oscurece. */
+  .trigger.primary:hover {
+    border-color: var(--primary-strong);
+    background: var(--primary-strong);
+  }
+
   .trigger:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);

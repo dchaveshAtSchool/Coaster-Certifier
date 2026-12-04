@@ -35,7 +35,6 @@
   import type { SimulationConfig } from "../lib/types";
   import { changeLines, type FixChange } from "../lib/fix-text";
 
-
   interface Props {
     passengers: Passenger[];
     /** Falso mientras el taller queda oculto detrás del menú: no atiende atajos de teclado. */
@@ -44,7 +43,6 @@
   }
 
   let { passengers: initialPassengers, active = true, onHome }: Props = $props();
-
 
   // Se entra al trazado del anexo con los valores del anexo.
   const session = new DesignSession(

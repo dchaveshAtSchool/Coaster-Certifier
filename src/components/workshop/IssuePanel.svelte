@@ -130,7 +130,6 @@
     gap: 6px;
   }
 
-
   ul {
     display: grid;
     gap: var(--space-2);
@@ -138,6 +137,4 @@
     padding: 0;
     list-style: none;
   }
-
-
 </style>

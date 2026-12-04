@@ -54,7 +54,6 @@ const VARIABLE_STEPS = Object.freeze({
 /** Paso de un valor sin campo propio. */
 const DEFAULT_STEP = 0.01;
 
-
 /**
  * @typedef {Object} OptimizationVariable
  * @property {string} id

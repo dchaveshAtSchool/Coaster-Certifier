@@ -50,7 +50,6 @@ export function stationSpan(track) {
 /** Largo de un carro (m), el de la librería. */
 export { CAR_LENGTH_M as CART_LENGTH_M } from "../../physics/constants.js";
 
-
 /** Espacio de mundo reservado alrededor del trazado (m). */
 const WORLD_PAD_LEFT = 10;
 const WORLD_PAD_RIGHT = 34;

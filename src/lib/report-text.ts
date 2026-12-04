@@ -12,7 +12,6 @@ import { mapName, mapTemplate } from "../game/maps";
 import type { SimulationConfig, Verdict } from "./types";
 import { designKey } from "./design-key";
 
-
 /**
  * La regla de fuerza g con la que se juzgó, igual que el motor: «siempre apoyado»
  * exige N > 0 (no usa n_mín); con ruedas anti-levantamiento vale el intervalo.
@@ -54,7 +53,6 @@ export interface ElementRow {
   /** Loop o colina, en palabras (sin símbolos con guion bajo). */
   detail: string;
 }
-
 
 /** La potencia del lanzador se edita en kW (la física la usa en W). */
 const W_PER_KW = 1000;
