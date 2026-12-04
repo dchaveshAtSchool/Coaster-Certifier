@@ -767,7 +767,6 @@
 
 <style>
   .stage {
-    container: stage / inline-size; /* Los controles de abajo miran el ancho del lienzo (`StageControls`). */
     position: relative;
     min-width: 0;
     min-height: 0;

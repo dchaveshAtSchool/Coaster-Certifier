@@ -630,6 +630,8 @@
   }
 
   .stage-area {
+    /* Los controles de abajo y los avisos miran el ancho del lienzo (`StageControls`, `Notices`). */
+    container: stage / inline-size;
     position: relative;
     grid-area: stage;
     display: grid;

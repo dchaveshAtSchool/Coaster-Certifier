@@ -3846,10 +3846,51 @@ test.describe("Carga bajo demanda", () => {
     const clipped = await region.locator("[data-tone]").evaluateAll(toasts => toasts.filter(toast => toast.scrollHeight > toast.clientHeight + 1).length);
     expect(clipped).toBe(0);
     expect(await region.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+    // Su borde derecho (donde va la barra) es de la región: apretarlo no mueve el lienzo (revisión del pulido).
+    const edge = { x: box.x + box.width - 3, y: box.y + box.height / 2 };
+    expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[aria-label="Avisos"]'), edge)).toBe(true);
     // Lo que no entra se alcanza desplazando la región: el último aviso se puede cerrar.
     const last = region.getByRole("alert").filter({ hasText: "el informe" });
     await last.getByRole("button", { name: "Cerrar aviso" }).click();
     await expect(last).toHaveCount(0);
+  });
+
+  test("con el medidor prendido en un lienzo bajo, el aviso se ve entero aunque pise la fila del zoom (revisión del pulido)", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await openWorkshop(page);
+    const panel = await openView(page);
+    await panel.getByRole("switch", { name: "Medidor de fuerza g" }).click();
+    await page.keyboard.press("Escape");
+    // Con las gráficas abiertas, debajo del medidor quedan menos de 100 px antes de la fila del zoom.
+    const stage = page.locator(".stage");
+    await expect.poll(async () => (await stage.boundingBox())?.height ?? 999).toBeLessThan(GAUGE_BOTTOM_PX + 8 + 100 + 62);
+
+    await chooseInPicker(page, /Loop circular/);
+    const notice = toneNotice(page, "error", "Rechazado: fuerza g demasiado alta");
+    const box = await settledBox(notice);
+    const region = await page.getByRole("region", { name: "Avisos" }).boundingBox();
+    if (!box || !region) throw new Error("Sin caja");
+    expect(box.y + box.height).toBeLessThanOrEqual(region.y + region.height);
+    await expect(notice.getByRole("button", { name: "Ver problema" })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("en una ventana angosta con un panel abierto, los avisos terminan antes de la reproducción de borde a borde (revisión del pulido)", async ({ page }) => {
+    await page.clock.install();
+    await page.setViewportSize({ width: 900, height: 700 });
+    await page.route(/Guide-[^/]*\.js/, route => route.abort());
+    await openWorkshop(page);
+    await chooseInPicker(page, /Loop circular/);
+    await expect(toneNotice(page, "error", "Rechazado: fuerza g demasiado alta")).toBeVisible();
+    await openHelp(page, "Guía");
+    await verdict(page).click();
+    await expect(page.getByRole("complementary", { name: "Dictamen" })).toBeVisible();
+    const region = page.getByRole("region", { name: "Avisos" });
+    await expect(region.locator("[data-tone]")).toHaveCount(2);
+
+    const box = await settledBox(region);
+    const pill = await page.getByRole("toolbar", { name: "Reproducción del recorrido" }).boundingBox();
+    if (!box || !pill) throw new Error("Sin caja");
+    expect(box.y + box.height).toBeLessThanOrEqual(pill.y - 8);
   });
 
   test("los avisos de descargas fallidas se apilan sin taparse y se pueden cerrar", async ({ page }) => {
