@@ -2076,6 +2076,43 @@ test.describe("Taller de diseño", () => {
     expect(Math.abs(stage.y + stage.height - (pill.y + pill.height) - CANVAS_INSET_PX)).toBeLessThanOrEqual(2);
   });
 
+  test("en el teléfono, con la columna, Tab desde «Vista» sigue por la columna: «Alejar» antes que la reproducción (pulido)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openWorkshop(page);
+    await expect(page.getByRole("toolbar", { name: "Cámara" })).toHaveAttribute("aria-orientation", "vertical");
+
+    await page.getByRole("button", { name: "Vista", exact: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Alejar" })).toBeFocused();
+  });
+
+  test("con el menú del (?) abierto en la columna del teléfono, pasar a la fila lo cierra (pulido)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openWorkshop(page);
+    await page.getByRole("button", { name: "Ayuda", exact: true }).click();
+    const menu = page.getByRole("menu", { name: "Ayuda" });
+    await expect(menu).toBeVisible();
+
+    await page.setViewportSize({ width: 701, height: 900 });
+    await expect(page.getByRole("toolbar", { name: "Cámara" })).not.toHaveAttribute("aria-orientation", "vertical");
+    await expect(menu).toBeHidden();
+  });
+
+  test("en una ventana angosta con un panel abierto, la reproducción y el zoom no se tocan (pulido)", async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 700 });
+    await openWorkshop(page);
+    await verdict(page).click();
+    await expect(page.getByRole("complementary", { name: "Dictamen" })).toBeVisible();
+    const stage = page.locator(".stage");
+    await expect.poll(async () => (await stage.boundingBox())?.width ?? 999).toBeLessThan(700);
+
+    const pill = await page.getByRole("toolbar", { name: "Reproducción del recorrido" }).boundingBox();
+    const zoom = await page.getByRole("toolbar", { name: "Cámara" }).boundingBox();
+    const help = await page.getByRole("button", { name: "Ayuda", exact: true }).boundingBox();
+    expect(boxesCross(pill, zoom)).toBe(false);
+    expect(boxesCross(pill, help)).toBe(false);
+  });
+
   test("en el teléfono, con una hoja abierta, el (?), el zoom y la reproducción quedan por encima de ella", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openWorkshop(page);

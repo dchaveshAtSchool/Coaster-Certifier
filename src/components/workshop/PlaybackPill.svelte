@@ -168,7 +168,8 @@
   }
 
 
-  @media (max-width: 700px) {
+  /* En un lienzo angosto (`StageControls`), de borde a borde. */
+  @container stage (max-width: 700px) {
     .pill {
       width: 100%;
       box-sizing: border-box;

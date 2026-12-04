@@ -14,7 +14,9 @@
    * En el teléfono, donde la reproducción ocupa todo el ancho, el zoom y la
    * ayuda van en columna debajo de «Vista»; con la hoja del panel abierta, la
    * columna no entra en la franja que queda y vuelven a la fila de abajo. Los
-   * de abajo suben por encima de la hoja.
+   * de abajo suben por encima de la hoja. Con un lienzo angosto (teléfono, o
+   * una ventana angosta con un panel abierto), la reproducción ocupa todo el
+   * ancho, encima de la fila del zoom: se decide por el ancho del lienzo.
    */
   interface Props {
     layers: ViewLayers;
@@ -47,18 +49,33 @@
   let lift = $derived(sheetCover ? `0 ${-sheetCover}px` : undefined);
 </script>
 
+{#snippet cameraAndHelp()}
+  <div class="overlay bottom-right" class:column style:translate={lift}>
+    <ZoomControls {following} onZoomIn={() => onZoom(BUTTON_ZOOM_STEP)} onZoomOut={() => onZoom(1 / BUTTON_ZOOM_STEP)} {onFit} {onFollow} vertical={column} />
+    <HelpMenu {...help} side={column ? "below" : "above"} />
+  </div>
+{/snippet}
+
 <div class="overlay top-right">
   <ViewMenu {layers} onChange={onChangeLayers} {config} {track} {current} held={viewHeld} />
 </div>
+
+<!--
+  En columna, el zoom y el (?) siguen a «Vista» también con el tabulador. Al
+  cambiar de lugar se vuelven a crear: un menú del (?) abierto se cierra en vez
+  de quedar donde estaba el botón.
+-->
+{#if column}
+  {@render cameraAndHelp()}
+{/if}
 
 <div class="overlay bottom-left" class:column data-tour="playback" style:translate={lift}>
   <PlaybackPill {playback} {auditStatus} />
 </div>
 
-<div class="overlay bottom-right" class:column style:translate={lift}>
-  <ZoomControls {following} onZoomIn={() => onZoom(BUTTON_ZOOM_STEP)} onZoomOut={() => onZoom(1 / BUTTON_ZOOM_STEP)} {onFit} {onFollow} vertical={column} />
-  <HelpMenu {...help} side={column ? "below" : "above"} />
-</div>
+{#if !column}
+  {@render cameraAndHelp()}
+{/if}
 
 <style>
   .overlay {
@@ -96,8 +113,8 @@
     align-items: center;
   }
 
-  /* En el teléfono, la barra de reproducción ocupa todo el ancho, sobre la fila del zoom. */
-  @media (max-width: 700px) {
+  /* En un lienzo angosto, la barra de reproducción ocupa todo el ancho, sobre la fila del zoom. */
+  @container stage (max-width: 700px) {
     .bottom-left {
       right: 12px;
       bottom: 60px;
