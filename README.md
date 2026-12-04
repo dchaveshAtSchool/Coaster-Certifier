@@ -426,9 +426,9 @@ La app es un **taller de una sola pantalla**: del menú se entra directo al traz
 
    | | Antes del rediseño | Ahora |
    |---|---|---|
-   | JS + CSS que baja el menú | 178,5 KB (todo) | 29,8 KB |
-   | Al entrar al taller (escritorio, con las gráficas y el worker de auditoría) | +10,4 KB (solo el worker) | +225,0 KB |
-   | Precarga en reposo (informe, guía, pasajeros, correcciones) | — | +22,8 KB |
+   | JS + CSS que baja el menú | 178,5 KB (todo) | 27,4 KB |
+   | Al entrar al taller (escritorio, con las gráficas y el worker de auditoría) | +10,4 KB (solo el worker) | +226,5 KB |
+   | Precarga en reposo (informe, guía, pasajeros, correcciones) | — | +22,7 KB |
    | Al abrir el Dictamen (motor del PDF: pdfmake y Roboto) | — | +759,3 KB |
    | Al armar el primer ZIP (fflate) | — | +11,8 KB |
    | Imágenes y video del menú | 2,7 MB (PNG de 2 MB + GIF de 712 KB) | 216 KB |
