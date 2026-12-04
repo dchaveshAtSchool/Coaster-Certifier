@@ -55,6 +55,11 @@
   /** Con el puntero o el foco adentro, la cuenta espera. */
   let paused = $state(false);
 
+  /** Lleva el foco a la acción del aviso, si tiene (lo aplicado con el teclado desde un panel que se cierra). */
+  export function focusAction() {
+    element.querySelector<HTMLElement>(".action button")?.focus();
+  }
+
   function arm() {
     if (!duration || !onDismiss || timer) return;
     armedAt = performance.now();

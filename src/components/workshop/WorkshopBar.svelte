@@ -27,6 +27,8 @@
     onRedo: () => void;
   }
 
+  const uid = $props.id();
+
   let { mapId, passengerSummary, canUndo, canRedo, report, status, invalid, panel, onHome, onTemplate, onScenario, onPanel, onUndo, onRedo }: Props = $props();
 
   /** ⌘ en Mac, Ctrl en los demás: lo mismo que el diálogo de atajos. */
@@ -87,6 +89,7 @@
     class:active={panel === "verdict"}
     aria-pressed={panel === "verdict"}
     title={verdict.kind === "ok" || verdict.kind === "idle" ? "Ver el dictamen" : `${verdict.text}. Ver el dictamen`}
+    aria-describedby="{uid}-verdict-hint"
     data-tour="verdict"
     onclick={() => onPanel("verdict")}
   >
@@ -95,6 +98,8 @@
     <span class="verdict-word" aria-hidden="true">{verdict.short}</span>
     <span class="visually-hidden">{verdict.text}</span>
   </button>
+  <!-- La descripción del botón: sin ella sería el cartel, que repite el motivo que ya dice el nombre. -->
+  <span id="{uid}-verdict-hint" hidden>Ver el dictamen</span>
   <!-- Fuera del botón (lo de adentro de un botón no se anuncia): cada cambio de dictamen se lee una vez. -->
   <span class="visually-hidden" role="status" aria-live="polite">{spoken}</span>
 </header>

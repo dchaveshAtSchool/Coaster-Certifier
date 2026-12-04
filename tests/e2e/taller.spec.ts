@@ -16,6 +16,9 @@ async function openWorkshop(page: Page) {
 }
 
 const verdict = (page: Page) => page.locator(".bar .verdict");
+/** Un aviso de la región «Avisos» por su tono y su texto (los del dictamen no tienen rol: los anuncia el botón). */
+const toneNotice = (page: Page, tone: string, text: string | RegExp) =>
+  page.getByRole("region", { name: "Avisos" }).locator(`[data-tone="${tone}"]`).filter({ hasText: text });
 /** Lo que el encuadre deja libre arriba del lienzo, sin pista (`MARGIN_TOP` de la cámara, px). */
 const TRACK_TOP_MARGIN_PX = 54;
 /** Margen de los controles sobre el lienzo (`top-right`, `bottom-right`…): los avisos se alinean con «Vista». */
@@ -760,9 +763,6 @@ test.describe("Taller de diseño", () => {
     await expect(toast).toHaveCount(0);
   });
 
-  /** Un aviso de la región «Avisos» por su tono y su texto (los del dictamen no tienen rol: los anuncia el botón). */
-  const toneNotice = (page: Page, tone: string, text: string | RegExp) =>
-    page.getByRole("region", { name: "Avisos" }).locator(`[data-tone="${tone}"]`).filter({ hasText: text });
 
   test("al aplicar una corrección, el aviso dice qué cambió, con ícono de éxito, «Deshacer» y cuenta regresiva (retoques)", async ({ page }) => {
     await openWorkshop(page);
@@ -788,6 +788,18 @@ test.describe("Taller de diseño", () => {
     await rejected.getByRole("button", { name: "Ver problema" }).click();
     await expect(issuePanel(page)).toBeVisible();
     await expect(rejected).toHaveCount(0);
+  });
+
+  test("con un rechazo, el botón del dictamen dice el motivo una vez: la descripción es «Ver el dictamen» (pulido)", async ({ page }) => {
+    await openWorkshop(page);
+
+    await chooseInPicker(page, /Loop circular/);
+
+    const button = verdict(page);
+    await expect(button).toHaveAccessibleName("Rechazado: fuerza g demasiado alta");
+    await expect(button).toHaveAccessibleDescription("Ver el dictamen");
+    // Con el puntero, el cartel sigue diciendo el motivo (en la barra solo se ve «Rechazado»).
+    await expect(button).toHaveAttribute("title", "Rechazado: fuerza g demasiado alta. Ver el dictamen");
   });
 
   test("al volver a aprobar, el aviso del rechazo se va y el de lo aplicado no se repite con «Aprobado» (retoques)", async ({ page }) => {
@@ -3739,6 +3751,36 @@ test.describe("Carga bajo demanda", () => {
     await openHelp(page, "Guía");
     await expect(page.getByRole("alert").filter({ hasText: "la guía" })).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: "el informe" })).toHaveCount(0);
+  });
+
+  test("en un lienzo bajo, tres avisos no llegan a la fila del zoom: la región se desplaza (pulido)", async ({ page }) => {
+    // Con el reloj quieto, el aviso del rechazo no se vence mientras se juntan los otros dos.
+    await page.clock.install();
+    // Ventana baja de escritorio: con el panel abierto, el lienzo mide 363 px de alto y tres avisos con acción, unos 274.
+    await page.setViewportSize({ width: 1280, height: 460 });
+    await page.route(/(Guide|ReportDialog)-[^/]*\.js/, route => route.abort());
+    await openWorkshop(page);
+
+    await chooseInPicker(page, /Loop circular/);
+    await expect(toneNotice(page, "error", "Rechazado: fuerza g demasiado alta")).toBeVisible();
+    await openHelp(page, "Guía");
+    await verdict(page).click();
+    await page.getByRole("button", { name: "Ver informe de certificación" }).click();
+    const region = page.getByRole("region", { name: "Avisos" });
+    await expect(region.getByRole("alert")).toHaveCount(2);
+
+    const box = await settledBox(region);
+    const zoom = await page.getByRole("toolbar", { name: "Cámara" }).boundingBox();
+    if (!box || !zoom) throw new Error("Sin caja");
+    expect(box.y + box.height).toBeLessThanOrEqual(zoom.y - 8);
+    // Ningún aviso se aprieta para entrar (se cortaría su botón): la región se desplaza.
+    const clipped = await region.locator("[data-tone]").evaluateAll(toasts => toasts.filter(toast => toast.scrollHeight > toast.clientHeight + 1).length);
+    expect(clipped).toBe(0);
+    expect(await region.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+    // Lo que no entra se alcanza desplazando la región: el último aviso se puede cerrar.
+    const last = region.getByRole("alert").filter({ hasText: "el informe" });
+    await last.getByRole("button", { name: "Cerrar aviso" }).click();
+    await expect(last).toHaveCount(0);
   });
 
   test("los avisos de descargas fallidas se apilan sin taparse y se pueden cerrar", async ({ page }) => {

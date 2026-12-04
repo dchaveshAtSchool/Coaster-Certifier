@@ -7,14 +7,20 @@
 interface VerdictLike {
   approved: boolean;
   title: string;
+  /** Cuántos incumplimientos y dónde está el primero («1 incumplimiento · el primero en Loop 1»). */
+  headline: string;
 }
 
 /** Lo que se avisa: un rechazo (nuevo o con otro motivo) o que volvió a aprobar. */
 export type VerdictChange = "rejected" | "approved";
 
-/** Clave del rechazo («Rechazado: fuerza g demasiado alta»), o null si aprueba. */
+/**
+ * Clave del rechazo: el motivo con su titular («Rechazado: fuerza g demasiado
+ * alta · 1 incumplimiento · el primero en Loop 1»), así el mismo motivo en
+ * otro elemento se vuelve a avisar. Null si aprueba.
+ */
 export function verdictNoticeKey(report: VerdictLike): string | null {
-  return report.approved ? null : report.title;
+  return report.approved ? null : `${report.title} · ${report.headline}`;
 }
 
 /**

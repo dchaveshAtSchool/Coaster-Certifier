@@ -75,7 +75,7 @@
   let verdictNote = $state.raw<{ approved: boolean; title: string; detail: string[] } | null>(null);
   /** Clave del último dictamen visto (`undefined`: todavía ninguno). */
   let lastVerdict: string | null | undefined = undefined;
-  let element: HTMLElement | undefined = $state();
+  let appliedToast: Toast | undefined = $state();
 
   /**
    * Avisa algo recién aplicado, con lo que cambió. Con `focus` (se aplicó con
@@ -87,7 +87,7 @@
     applied = { title, detail, revision: session.revision };
     if (!focus) return;
     await tick();
-    element?.querySelector<HTMLElement>('[role="status"] button')?.focus();
+    appliedToast?.focusAction();
   }
 
   /** Avisa que no se pudo aplicar, con el motivo de la sesión. */
@@ -130,69 +130,60 @@
   });
 </script>
 
-<div class="anchor" bind:this={element}>
-  <Notices {belowGauge}>
-    {#if applied}
-      {#key applied}
-        <Toast tone="success" title={applied.title} detail={applied.detail} action={{ label: "Deshacer", run: undo }} duration={UNDO_NOTICE_MS} onDismiss={() => (applied = null)} />
-      {/key}
-    {/if}
-    {#if refused}
-      {#key refused}
-        <Toast
-          tone="error"
-          title={refused.title}
-          detail={[refused.reason]}
-          action={refused.mass ? { label: "Ver pasajeros", run: onShowPassengers } : undefined}
-          onDismiss={() => (refused = null)}
-        />
-      {/key}
-    {/if}
-    {#if verdictNote}
-      {#key verdictNote}
-        <!-- El botón del dictamen ya lo anuncia: el aviso no lo repite en voz alta. -->
-        <Toast
-          tone={verdictNote.approved ? "success" : "error"}
-          title={verdictNote.title}
-          detail={verdictNote.detail}
-          action={verdictNote.approved ? undefined : { label: "Ver problema", run: () => { verdictNote = null; onShowIssue(); } }}
-          duration={verdictNote.approved ? APPROVED_NOTICE_MS : VERDICT_NOTICE_MS}
-          announce={false}
-          onDismiss={() => (verdictNote = null)}
-        />
-      {/key}
-    {/if}
-    {#if downloadNotice && showDownload}
-      <DownloadStatus notice={downloadNotice} onDismiss={onDismissDownload} />
-    {/if}
-    {#if guide.promise && !hiddenErrors.guide}
-      {#await guide.promise catch error}
-        <Toast
-          tone="error"
-          title="No se pudo descargar la guía."
-          detail={["Revisá la conexión y probá de nuevo."]}
-          action={{ label: "Reintentar", run: () => { guide.retry(error); onOpenGuide(); } }}
-          onDismiss={() => (hiddenErrors = { ...hiddenErrors, guide: true })}
-        />
-      {/await}
-    {/if}
-    {#if report && reportPart.promise && !hiddenErrors.report}
-      {#await reportPart.promise catch error}
-        <Toast
-          tone="error"
-          title="No se pudo descargar el informe."
-          detail={["Revisá la conexión y probá de nuevo."]}
-          action={{ label: "Reintentar", run: () => { reportPart.retry(error); onOpenReport(); } }}
-          onDismiss={() => (hiddenErrors = { ...hiddenErrors, report: true })}
-        />
-      {/await}
-    {/if}
-  </Notices>
-</div>
-
-<style>
-  /* Sin caja propia: `Notices` se ubica respecto del área del lienzo. */
-  .anchor {
-    display: contents;
-  }
-</style>
+<Notices {belowGauge}>
+  {#if applied}
+    {#key applied}
+      <Toast bind:this={appliedToast} tone="success" title={applied.title} detail={applied.detail} action={{ label: "Deshacer", run: undo }} duration={UNDO_NOTICE_MS} onDismiss={() => (applied = null)} />
+    {/key}
+  {/if}
+  {#if refused}
+    {#key refused}
+      <Toast
+        tone="error"
+        title={refused.title}
+        detail={[refused.reason]}
+        action={refused.mass ? { label: "Ver pasajeros", run: onShowPassengers } : undefined}
+        onDismiss={() => (refused = null)}
+      />
+    {/key}
+  {/if}
+  {#if verdictNote}
+    {#key verdictNote}
+      <!-- El botón del dictamen ya lo anuncia: el aviso no lo repite en voz alta. -->
+      <Toast
+        tone={verdictNote.approved ? "success" : "error"}
+        title={verdictNote.title}
+        detail={verdictNote.detail}
+        action={verdictNote.approved ? undefined : { label: "Ver problema", run: () => { verdictNote = null; onShowIssue(); } }}
+        duration={verdictNote.approved ? APPROVED_NOTICE_MS : VERDICT_NOTICE_MS}
+        announce={false}
+        onDismiss={() => (verdictNote = null)}
+      />
+    {/key}
+  {/if}
+  {#if downloadNotice && showDownload}
+    <DownloadStatus notice={downloadNotice} onDismiss={onDismissDownload} />
+  {/if}
+  {#if guide.promise && !hiddenErrors.guide}
+    {#await guide.promise catch error}
+      <Toast
+        tone="error"
+        title="No se pudo descargar la guía."
+        detail={["Revisá la conexión y probá de nuevo."]}
+        action={{ label: "Reintentar", run: () => { guide.retry(error); onOpenGuide(); } }}
+        onDismiss={() => (hiddenErrors = { ...hiddenErrors, guide: true })}
+      />
+    {/await}
+  {/if}
+  {#if report && reportPart.promise && !hiddenErrors.report}
+    {#await reportPart.promise catch error}
+      <Toast
+        tone="error"
+        title="No se pudo descargar el informe."
+        detail={["Revisá la conexión y probá de nuevo."]}
+        action={{ label: "Reintentar", run: () => { reportPart.retry(error); onOpenReport(); } }}
+        onDismiss={() => (hiddenErrors = { ...hiddenErrors, report: true })}
+      />
+    {/await}
+  {/if}
+</Notices>

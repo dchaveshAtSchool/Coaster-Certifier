@@ -2,14 +2,19 @@ import { describe, test, expect } from "vitest";
 import { verdictNoticeKey, verdictChange, settledVerdictText } from "../src/lib/verdict-notice.ts";
 import { changeLines } from "../src/lib/fix-text.ts";
 
-const approved = { approved: true, title: "Aprobado" };
-const highG = { approved: false, title: "Rechazado: fuerza g demasiado alta" };
-const noStop = { approved: false, title: "Rechazado: no se detiene a tiempo" };
+const approved = { approved: true, title: "Aprobado", headline: "Completa el recorrido sin superar 6,0 g." };
+const highG = { approved: false, title: "Rechazado: fuerza g demasiado alta", headline: "1 incumplimiento · el primero en Loop 1" };
+const highGElsewhere = { ...highG, headline: "1 incumplimiento · el primero en Loop 2" };
+const noStop = { approved: false, title: "Rechazado: no se detiene a tiempo", headline: "1 incumplimiento · el primero en Frenado" };
 
 describe("Aviso del dictamen (retoques: el botón dice una palabra y el motivo va a un aviso)", () => {
-  test("la clave es el motivo del rechazo; aprobado no tiene clave", () => {
+  test("la clave es el motivo del rechazo con su titular; aprobado no tiene clave", () => {
     expect(verdictNoticeKey(approved)).toBeNull();
-    expect(verdictNoticeKey(highG)).toBe("Rechazado: fuerza g demasiado alta");
+    expect(verdictNoticeKey(highG)).toBe("Rechazado: fuerza g demasiado alta · 1 incumplimiento · el primero en Loop 1");
+  });
+
+  test("el mismo motivo en otro elemento vuelve a avisar (pulido)", () => {
+    expect(verdictChange(verdictNoticeKey(highG), verdictNoticeKey(highGElsewhere))).toBe("rejected");
   });
 
   test("avisa cuando aparece un rechazo o cambia su motivo", () => {
